@@ -75,8 +75,11 @@
               platforms = platforms.unix;
             };
           });
+          gliver-recovery = pkgs.writeShellScriptBin "gliver-recovery" ''
+            while true; do (${pkgs.lib.getExe pkgs.killall} -q gliver || true) && ${pkgs.lib.getExe inputs.self.packages.${system}.gliver-unwrapped} || sleep 3; done
+          '';
           gliver-wrapped = pkgs.writeShellScriptBin "gliver" ''
-            ${pkgs.lib.getExe pkgs.river} -c ${pkgs.lib.getExe inputs.self.packages.${system}.gliver-unwrapped}
+            ${pkgs.lib.getExe pkgs.river} -c ${pkgs.lib.getExe inputs.self.packages.${system}.gliver-recovery}
           '';
           gliver-session = pkgs.runCommand "gliver-session"
             {
